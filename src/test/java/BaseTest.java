@@ -1,4 +1,8 @@
 import com.microsoft.playwright.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.testng.ITestResult;
 import org.testng.annotations.*;
 
 public class BaseTest {
@@ -6,6 +10,7 @@ public class BaseTest {
   private Playwright playwright;
   private Browser browser;
   private BrowserContext context;
+  private Path videoTempDir;
 
   @BeforeClass(alwaysRun = true)
   public void launchBrowser() {
@@ -19,8 +24,45 @@ public class BaseTest {
   public void createContext() {
     context =
         browser.newContext(
-            new Browser.NewContextOptions().setBaseURL("https://www.saucedemo.com/"));
+            new Browser.NewContextOptions()
+                .setBaseURL("https://www.saucedemo.com/")
+                .setRecordVideoDir(Path.of("target", "video-temp")));
+    context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
     page = context.newPage();
+  }
+
+  @AfterMethod(alwaysRun = true)
+  public void captureArtifacts(ITestResult result) throws IOException {
+    boolean failed = result.getStatus() == ITestResult.FAILURE;
+    String name =
+        result.getTestClass().getRealClass().getSimpleName()
+            + "_"
+            + result.getMethod().getMethodName();
+    Video video = page != null ? page.video() : null;
+
+    if (failed && page != null) {
+      Path screenshot = Path.of("target", "screenshots", name + ".png");
+      Files.createDirectories(screenshot.getParent());
+      page.screenshot(new Page.ScreenshotOptions().setPath(screenshot).setFullPage(true));
+    }
+    if (context != null) {
+      if (failed) {
+        Path trace = Path.of("target", "traces", name + ".zip");
+        Files.createDirectories(trace.getParent());
+        context.tracing().stop(new Tracing.StopOptions().setPath(trace));
+      } else {
+        context.tracing().stop();
+      }
+      context.close();
+    }
+    if (video != null) {
+      if (failed) {
+        Path videoPath = Path.of("target", "videos", name + ".webm");
+        Files.createDirectories(videoPath.getParent());
+        video.saveAs(videoPath);
+      }
+      video.delete();
+    }
   }
 
   @AfterMethod(alwaysRun = true)
