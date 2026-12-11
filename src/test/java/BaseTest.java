@@ -1,16 +1,17 @@
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.Cookie;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.testng.ITestResult;
 import org.testng.annotations.*;
 
 public class BaseTest {
   protected Page page;
+  protected BrowserContext context;
   private Playwright playwright;
   private Browser browser;
-  private BrowserContext context;
-  private Path videoTempDir;
 
   @BeforeClass(alwaysRun = true)
   public void launchBrowser() {
@@ -25,7 +26,7 @@ public class BaseTest {
     context =
         browser.newContext(
             new Browser.NewContextOptions()
-                .setBaseURL("https://www.saucedemo.com/")
+                .setBaseURL("https://www.saucedemo.com")
                 .setRecordVideoDir(Path.of("target", "video-temp")));
     context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
     page = context.newPage();
@@ -53,7 +54,7 @@ public class BaseTest {
       } else {
         context.tracing().stop();
       }
-      context.close();
+      context.close(); // must close before saving the video
     }
     if (video != null) {
       if (failed) {
@@ -65,14 +66,13 @@ public class BaseTest {
     }
   }
 
-  @AfterMethod(alwaysRun = true)
-  public void closeContext() {
-    if (context != null) context.close();
-  }
-
   @AfterClass(alwaysRun = true)
   public void closeBrowser() {
-    if (browser != null) browser.close();
-    if (playwright != null) playwright.close();
+    if (playwright != null) playwright.close(); // also closes the browser
+  }
+
+  protected void loginViaCookie(String username) {
+    context.addCookies(
+        List.of(new Cookie("session-username", username).setUrl("https://www.saucedemo.com")));
   }
 }
