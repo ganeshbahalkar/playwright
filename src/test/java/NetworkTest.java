@@ -16,17 +16,18 @@ public class NetworkTest extends BaseTest {
         """
             .formatted(mockedTitle);
 
-    context.route(
-        "**/todos/1",
-        route ->
-            route.fulfill(
-                new Route.FulfillOptions()
-                    .setStatus(200)
-                    .setContentType("application/json")
-                    .setBody(body)));
+    context()
+        .route(
+            "**/todos/1",
+            route ->
+                route.fulfill(
+                    new Route.FulfillOptions()
+                        .setStatus(200)
+                        .setContentType("application/json")
+                        .setBody(body)));
 
-    page.navigate("https://jsonplaceholder.typicode.com/");
-    Object result = page.evaluate("fetch('/todos/1').then(r => r.json())");
+    page().navigate("https://jsonplaceholder.typicode.com/");
+    Object result = page().evaluate("fetch('/todos/1').then(r => r.json())");
 
     Map<?, ?> responseMap = (Map<?, ?>) result;
     Assert.assertEquals(responseMap.get("title"), mockedTitle);
@@ -35,20 +36,21 @@ public class NetworkTest extends BaseTest {
 
   @Test
   public void abortImagesAndLoginViaCookie() {
-    context.route(
-        "**/*",
-        route -> {
-          if ("image".equals(route.request().resourceType())) {
-            route.abort();
-          } else {
-            route.resume();
-          }
-        });
+    context()
+        .route(
+            "**/*",
+            route -> {
+              if ("image".equals(route.request().resourceType())) {
+                route.abort();
+              } else {
+                route.resume();
+              }
+            });
 
     loginViaCookie("standard_user");
-    page.navigate("/inventory.html");
+    page().navigate("/inventory.html");
 
-    assertThat(page.getByTestId("title")).hasText("Products");
-    assertThat(page.getByTestId("inventory-item")).hasCount(6);
+    assertThat(page().getByTestId("title")).hasText("Products");
+    assertThat(page().getByTestId("inventory-item")).hasCount(6);
   }
 }

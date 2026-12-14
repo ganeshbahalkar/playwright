@@ -13,19 +13,21 @@ public class TrickyElementsTest extends BaseTest {
 
   @Test
   public void verifyNestedFrames() {
-    page.navigate(BASE_URL + "/nested_frames");
+    page().navigate(BASE_URL + "/nested_frames");
     FrameLocator middleFrame =
-        page.frameLocator("frame[name='frame-top']").frameLocator("frame[name='frame-middle']");
+        page().frameLocator("frame[name='frame-top']").frameLocator("frame[name='frame-middle']");
     assertThat(middleFrame.locator("body")).containsText("MIDDLE");
   }
 
   @Test
   public void verifyNewTab() {
-    page.navigate(BASE_URL + "/windows");
+    page().navigate(BASE_URL + "/windows");
     Page popup =
-        page.waitForPopup(() ->
-            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Click Here"))
-                .click());
+        page()
+            .waitForPopup(() ->
+                page()
+                    .getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Click Here"))
+                    .click());
 
     assertThat(popup.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("New Window")))
         .isVisible();
@@ -33,43 +35,46 @@ public class TrickyElementsTest extends BaseTest {
 
   @Test
   public void verifyConfirmDialogDismiss() {
-    page.navigate(BASE_URL + "/javascript_alerts");
-    page.onceDialog(Dialog::dismiss);
-    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Click for JS Confirm"))
+    page().navigate(BASE_URL + "/javascript_alerts");
+    page().onceDialog(Dialog::dismiss);
+    page()
+        .getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Click for JS Confirm"))
         .click();
-    assertThat(page.locator("#result")).hasText("You clicked: Cancel");
+    assertThat(page().locator("#result")).hasText("You clicked: Cancel");
   }
 
   @Test
   public void verifyPromptDialog() {
-    page.navigate(BASE_URL + "/javascript_alerts");
+    page().navigate(BASE_URL + "/javascript_alerts");
     String name = "Ganesh";
-    page.onceDialog(dialog -> dialog.accept(name));
-    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Click for JS Prompt"))
+    page().onceDialog(dialog -> dialog.accept(name));
+    page()
+        .getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Click for JS Prompt"))
         .click();
-    assertThat(page.locator("#result")).hasText("You entered: " + name);
+    assertThat(page().locator("#result")).hasText("You entered: " + name);
   }
 
   @Test
   public void verifyFileUpload() throws IOException {
-    page.navigate(BASE_URL + "/upload");
+    page().navigate(BASE_URL + "/upload");
     String fileName = "Playwright-upload-test.txt";
     Path uploadFile = Path.of("target", "test-files", fileName);
     Files.createDirectories(uploadFile.getParent());
     Files.writeString(uploadFile, "This file was created by Playwright automation test.");
-    page.locator("#file-upload").setInputFiles(uploadFile);
-    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Upload")).click();
+    page().locator("#file-upload").setInputFiles(uploadFile);
+    page().getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Upload")).click();
     assertThat(
-            page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("File Uploaded!")))
+            page()
+                .getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("File Uploaded!")))
         .isVisible();
-    assertThat(page.locator("#uploaded-files")).hasText(fileName);
+    assertThat(page().locator("#uploaded-files")).hasText(fileName);
   }
 
   @Test
   public void verifyFileDownload() throws IOException {
-    page.navigate(BASE_URL + "/download");
-    Locator downloadLink = page.locator("#content a").nth(0);
-    Download download = page.waitForDownload(downloadLink::click);
+    page().navigate(BASE_URL + "/download");
+    Locator downloadLink = page().locator("#content a").nth(0);
+    Download download = page().waitForDownload(downloadLink::click);
     Path downloadDirectory = Path.of("target", "downloads");
     Files.createDirectories(downloadDirectory);
     Path downloadedFile = downloadDirectory.resolve(download.suggestedFilename());
@@ -80,9 +85,10 @@ public class TrickyElementsTest extends BaseTest {
 
   @Test
   public void verifyShadowDomText() {
-    page.navigate(BASE_URL + "/shadowdom");
+    page().navigate(BASE_URL + "/shadowdom");
     Locator listItem =
-        page.getByRole(AriaRole.LISTITEM)
+        page()
+            .getByRole(AriaRole.LISTITEM)
             .filter(new Locator.FilterOptions().setHasText("Let's have some different text!"));
     assertThat(listItem).isVisible();
   }
