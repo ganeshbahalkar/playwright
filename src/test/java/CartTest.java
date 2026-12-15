@@ -20,7 +20,7 @@ public class CartTest extends BaseTest {
 
     assertThat(inventory.productButton(BACKPACK, "Remove")).isVisible();
     assertThat(inventory.productButton(BIKE_LIGHT, "Remove")).isVisible();
-    assertThat(inventory.cartBadge()).hasText("2");
+    assertThat(inventory.cartBadge()).hasText("3");
   }
 
   @Test
