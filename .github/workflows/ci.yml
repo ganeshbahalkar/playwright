@@ -30,7 +30,7 @@ jobs:
         with:
           name: failure-artifacts
           path: |
-            target/tarces
+            target/traces
             target/screenshots
             target/videos
           if-no-files-found: ignore
