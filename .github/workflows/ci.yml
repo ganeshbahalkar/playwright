@@ -21,6 +21,9 @@ jobs:
           java-version: 17
           cache: maven
 
+      - name: Install Playwright browsers
+        run: mvn -B -q compile exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="install --with-deps chromium"
+
       - name: Run tests
         run: mvn -B clean test -Dheadless=true
 
@@ -34,6 +37,7 @@ jobs:
             target/screenshots
             target/videos
           if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload test reports
         if: always()
@@ -41,3 +45,4 @@ jobs:
         with:
           name: surefire-reports
           path: target/surefire-reports
+          retention-days: 7
